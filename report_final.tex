@@ -13,8 +13,8 @@
 \documentclass[12pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
-\usepackage[T5,T1]{fontenc}  % T5 cho tiếng Việt
-\usepackage[vietnamese,main=english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
 \usepackage{geometry}
 \geometry{a4paper, margin=1in}
 
@@ -106,41 +106,21 @@
     flowdash/.style= {-{Latex[length=2.5mm]}, line width=0.5pt, draw=black!50, dashed},
 }
 
+\title{
+    \textbf{MIDTERM ESSAY}\\[0.4em]
+    \large Web Programming \& Applications -- 503073\\[1.2em]
+    \Large \textbf{Topic 5: Progressive Web Applications}\\[0.4em]
+    \large \textit{An Offline-First Task Manager with Service Worker,
+    Background Sync and Web Push}
+}
+\author{
+    Kieu Huu Thinh -- 523H0180 \\
+    Faculty of Information Technology, Ton Duc Thang University
+}
+\date{\today}
+
 \begin{document}
-
-% ---------------- TITLE PAGE (TDTU template) ----------------
-\begin{titlepage}
-\selectlanguage{vietnamese}
-\begin{center}
-    \vspace*{0.4cm}
-    {\bfseries TỔNG LIÊN ĐOÀN LAO ĐỘNG VIỆT NAM}\\[0.2cm]
-    {\bfseries TRƯỜNG ĐẠI HỌC TÔN ĐỨC THẮNG}\\[0.2cm]
-    {\bfseries KHOA CÔNG NGHỆ THÔNG TIN}\\[0.6cm]
-
-    % Logo: thay file `tdtu_logo.png` ở thư mục gốc nếu có
-    \IfFileExists{tdtu_logo.png}{%
-        \includegraphics[width=3.2cm]{tdtu_logo.png}\\[0.8cm]
-    }{%
-        \rule{3.2cm}{3.2cm}\\[0.4cm]
-        {\small\itshape (Đặt logo TDTU tại đây: \texttt{tdtu_logo.png})}\\[0.8cm]
-    }
-
-    {\bfseries\large KIỀU HỮU THỊNH -- 523H0180}\\[1.6cm]
-
-    {\bfseries\Large PROGRESSIVE WEB APPLICATIONS}\\[0.3cm]
-    {\bfseries\large An Offline-First Task Manager with\\
-    Service Worker, Background Sync and Web Push}\\[1.6cm]
-
-    {\bfseries\Large BÁO CÁO GIỮA KỲ}\\[0.4cm]
-    {\bfseries\Large LẬP TRÌNH \& ỨNG DỤNG WEB -- 503073}\\[1.8cm]
-
-    {\itshape Người hướng dẫn}\\[0.2cm]
-    {\bfseries TS. Lê Văn Vang}\\[2.2cm]
-
-    {\bfseries THÀNH PHỐ HỒ CHÍ MINH, NĂM 2026}
-\end{center}
-\selectlanguage{english}
-\end{titlepage}
+\maketitle
 
 \begin{abstract}
 \noindent We design and implement an offline-first task manager as a Progressive Web Application (PWA). The report surveys six core PWA components (Web App Manifest, Service Worker, Cache API, IndexedDB, Background Sync, Push API), compares the model with native and traditional single-page alternatives, and walks through a step-by-step implementation. The backend follows a strict MVC pattern on PHP/MySQL; the client integrates a Service Worker that combines three caching strategies, an IndexedDB mutation queue replayed via Background Sync, and a from-scratch implementation of the Web Push protocol in pure PHP covering RFC~8030/8291/8292. Limitations and an automated reminder extension are discussed.
