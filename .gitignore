@@ -1,0 +1,46 @@
+# ----- OS -----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ----- Editor / IDE -----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ----- PHP / Composer (nếu sau này có) -----
+vendor/
+composer.lock
+
+# ----- Logs -----
+*.log
+error_log
+
+# ----- LaTeX auxiliary files -----
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+
+# ----- Bí mật & cấu hình cục bộ -----
+.env
+.env.local
+.env.*.local
+
+# ----- User uploads (giữ folder rỗng qua .gitkeep) -----
+public/uploads/avatars/*
+!public/uploads/avatars/.gitkeep
+
+# ----- Docs nội bộ (không cần đẩy lên repo) -----
+docs/

@@ -1,0 +1,23 @@
+# Apache rewrite: cho phép file/folder thật được phục vụ trực tiếp,
+# mọi URL còn lại đẩy về index.php (front controller).
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Nếu request trỏ tới file/folder có thật trên đĩa → cho qua (CSS, JS, ảnh, sw.js, manifest.json...)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Mọi URL khác (vd. /login, /api/tasks) → đẩy về index.php
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Service Worker phải có MIME type đúng và không được cache lâu.
+<IfModule mod_headers.c>
+    <FilesMatch "sw\.js$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# Cấm liệt kê thư mục (an toàn)
+Options -Indexes

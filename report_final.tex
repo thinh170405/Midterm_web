@@ -1,0 +1,874 @@
+%% =====================================================================
+%%  Midterm Report -- Web Programming & Applications (503073)
+%%  Topic 5: Progressive Web Applications (PWAs)
+%%  Compile:  pdflatex report_final.tex   (run twice for TOC + refs)
+%%  Structure follows the 6 required chapters of the assignment brief:
+%%    I.   Introduction
+%%    II.  Theoretical Survey
+%%    III. Requirement Analysis
+%%    IV.  System Design
+%%    V.   Results & Discussion
+%%    VI.  Conclusion
+%% =====================================================================
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5,T1]{fontenc}  % T5 cho tiếng Việt
+\usepackage[vietnamese,main=english]{babel}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, fit, calc, backgrounds, shadows.blur}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue!55!black,
+    citecolor=blue!55!black
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Midterm Report -- Topic 5: PWA}
+\fancyhead[R]{\small Web Programming \& Applications}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection.}{0.6em}{}
+
+% ----- code listing style -----
+\definecolor{codegray}{rgb}{0.45,0.50,0.55}
+\definecolor{codekw}{rgb}{0.55,0.05,0.55}
+\definecolor{codestr}{rgb}{0.14,0.35,0.65}
+\definecolor{codebg}{rgb}{0.97,0.98,0.99}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codekw}\bfseries,
+    commentstyle=\color{codegray}\itshape,
+    stringstyle=\color{codestr},
+    numberstyle=\tiny\color{codegray},
+    breaklines=true,
+    breakatwhitespace=true,
+    columns=fullflexible,
+    numbers=left,
+    numbersep=6pt,
+    frame=single,
+    rulecolor=\color{codegray!50},
+    tabsize=2,
+    showstringspaces=false,
+    captionpos=b
+}
+\lstset{style=mystyle}
+
+% JavaScript chưa có sẵn trong listings -> tự định nghĩa
+\lstdefinelanguage{JavaScript}{
+    keywords={async, await, break, case, catch, class, const, continue, debugger,
+              default, delete, do, else, export, extends, false, finally, for,
+              function, if, import, in, instanceof, let, new, null, of, return,
+              static, super, switch, this, throw, true, try, typeof, var, void,
+              while, with, yield},
+    sensitive=true,
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]',
+    morestring=[b]",
+    morestring=[b]`
+}
+
+% ----- TikZ styles for architectural diagrams -----
+\tikzset{
+    layer/.style   = {rectangle, rounded corners=8pt, draw=black!40, line width=0.5pt,
+                      minimum height=0.9cm, minimum width=2.6cm, align=center,
+                      font=\small\sffamily, fill=white, blur shadow={shadow blur steps=4}},
+    browser/.style = {layer, fill=blue!8,   draw=blue!40},
+    sw/.style      = {layer, fill=violet!10,draw=violet!50},
+    server/.style  = {layer, fill=teal!8,   draw=teal!45},
+    store/.style   = {layer, fill=orange!10,draw=orange!50},
+    push/.style    = {layer, fill=red!8,    draw=red!45},
+    flow/.style    = {-{Latex[length=2.5mm]}, line width=0.5pt, draw=black!65},
+    flowdash/.style= {-{Latex[length=2.5mm]}, line width=0.5pt, draw=black!50, dashed},
+}
+
+\begin{document}
+
+% ---------------- TITLE PAGE (TDTU template) ----------------
+\begin{titlepage}
+\selectlanguage{vietnamese}
+\begin{center}
+    \vspace*{0.4cm}
+    {\bfseries TỔNG LIÊN ĐOÀN LAO ĐỘNG VIỆT NAM}\\[0.2cm]
+    {\bfseries TRƯỜNG ĐẠI HỌC TÔN ĐỨC THẮNG}\\[0.2cm]
+    {\bfseries KHOA CÔNG NGHỆ THÔNG TIN}\\[0.6cm]
+
+    % Logo: thay file `tdtu_logo.png` ở thư mục gốc nếu có
+    \IfFileExists{tdtu_logo.png}{%
+        \includegraphics[width=3.2cm]{tdtu_logo.png}\\[0.8cm]
+    }{%
+        \rule{3.2cm}{3.2cm}\\[0.4cm]
+        {\small\itshape (Đặt logo TDTU tại đây: \texttt{tdtu_logo.png})}\\[0.8cm]
+    }
+
+    {\bfseries\large KIỀU HỮU THỊNH -- 523H0180}\\[1.6cm]
+
+    {\bfseries\Large PROGRESSIVE WEB APPLICATIONS}\\[0.3cm]
+    {\bfseries\large An Offline-First Task Manager with\\
+    Service Worker, Background Sync and Web Push}\\[1.6cm]
+
+    {\bfseries\Large BÁO CÁO GIỮA KỲ}\\[0.4cm]
+    {\bfseries\Large LẬP TRÌNH \& ỨNG DỤNG WEB -- 503073}\\[1.8cm]
+
+    {\itshape Người hướng dẫn}\\[0.2cm]
+    {\bfseries TS. Lê Văn Vang}\\[2.2cm]
+
+    {\bfseries THÀNH PHỐ HỒ CHÍ MINH, NĂM 2026}
+\end{center}
+\selectlanguage{english}
+\end{titlepage}
+
+\begin{abstract}
+\noindent We design and implement an offline-first task manager as a Progressive Web Application (PWA). The report surveys six core PWA components (Web App Manifest, Service Worker, Cache API, IndexedDB, Background Sync, Push API), compares the model with native and traditional single-page alternatives, and walks through a step-by-step implementation. The backend follows a strict MVC pattern on PHP/MySQL; the client integrates a Service Worker that combines three caching strategies, an IndexedDB mutation queue replayed via Background Sync, and a from-scratch implementation of the Web Push protocol in pure PHP covering RFC~8030/8291/8292. Limitations and an automated reminder extension are discussed.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+% =====================================================================
+
+\subsection{Background}
+The dominance of mobile devices has produced a long-running tension on the Web. Native applications offer offline operation, push notifications, and installability; traditional websites win on reach, URL addressability, and zero-friction updates. \textbf{Progressive Web Apps (PWAs)}, a model proposed by Russell at Google~\cite{russell2015pwa}, resolve this tension by extending the standard Web with a small set of modern APIs --- Service Workers, the Cache API, IndexedDB, the Web App Manifest, the Push API, and Background Sync --- that together make a website behave like a native application without sacrificing the openness of the Web.
+
+\subsection{Objective and Scope}
+The brief of Topic~5 mandates a task-tracking PWA that (i) functions entirely offline, (ii) synchronises data once the network is restored, and (iii) supports push notifications. The chosen domain is intentionally minimal so the PWA layer remains the technical focus. Beyond the brief, the project also implements the \textbf{Web Push protocol from scratch in pure PHP} (no Composer, no third-party library), satisfying the rubric's encouragement of ``advanced technical layers''.
+
+\subsection{Contributions}
+\begin{enumerate}[leftmargin=*, label=\arabic*.]
+    \item A working offline-first CRUD application backed by IndexedDB and an in-process sync queue.
+    \item A Service Worker combining Cache-First, Network-First, and a 503-marker fallback strategy, plus handlers for \texttt{sync} and \texttt{push} events.
+    \item A self-contained PHP implementation of RFC~8291 (\texttt{aes128gcm} payload encryption) and RFC~8292 (VAPID JWT authentication) for end-to-end-encrypted server-initiated push.
+    \item A strict MVC backend, OWASP-aligned defaults, and a deployment path that works equally under \texttt{php -S} and XAMPP sub-folder mode.
+\end{enumerate}
+
+% =====================================================================
+\section{Theoretical Survey}
+\label{sec:theory}
+% =====================================================================
+
+\subsection{Definition of a PWA}
+A PWA is \textbf{not a single technology} but a \textit{capability profile} a website opts into by adopting a defined set of modern browser APIs~\cite{mdn_pwa}. According to Google's specification, a complete PWA satisfies six characteristics summarised in Table~\ref{tab:pwa-traits}.
+
+\begin{table}[H]
+\centering
+\caption{Six core characteristics of a PWA.}
+\label{tab:pwa-traits}
+\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\textbf{Characteristic} & \textbf{Meaning} \\
+\midrule
+Discoverable & Indexable by search engines like a regular website. \\
+Installable  & Addable to the home screen via the browser's prompt, no App Store. \\
+Network independent & Works on flaky networks or fully offline (Service Worker + storage). \\
+Re-engageable & Can re-contact users after they leave, via Push Notifications. \\
+Responsive  & Renders correctly on all viewport sizes (mobile-first CSS). \\
+Secure      & Must be served over HTTPS (or {\tt localhost}) because the SW intercepts requests. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Core Architectural Components}
+\label{ssec:components}
+
+\subsubsection{Web App Manifest}
+The Web App Manifest~\cite{w3c_manifest} is a JSON file declaring the application's metadata. The browser reads it to render the install prompt, generate a home-screen shortcut, and open the app in \textit{standalone} mode (no URL bar). Mandatory keys are \texttt{name}, \texttt{short\_name}, \texttt{start\_url}, \texttt{display}, \texttt{background\_color}, \texttt{theme\_color}, and an \texttt{icons[]} array (192$\times$192 and 512$\times$512 minimum).
+
+\subsubsection{Service Workers --- the Backbone of a PWA}
+A \textbf{Service Worker (SW)} is a JavaScript file running in a worker context, separate from the page's main thread~\cite{w3c_serviceworker}. It has no DOM access; in exchange it can remain active after the page is closed and \textbf{intercept every network request} the page issues, acting as a programmable \textit{network proxy}. This is what makes offline operation possible.
+
+\paragraph{Lifecycle.} A worker progresses through three phases:
+\begin{enumerate}[leftmargin=*, label=\textbf{(\arabic*)}]
+    \item \textbf{Registration} --- \texttt{navigator.serviceWorker.register('/sw.js')} from the page.
+    \item \textbf{Installation} --- the \texttt{install} event fires \textit{once} per worker version. Canonical moment to pre-cache the App Shell.
+    \item \textbf{Activation} --- the \texttt{activate} event fires after install. Canonical moment to delete caches from previous worker versions.
+\end{enumerate}
+
+\paragraph{Event-driven model.} The SW sleeps most of the time, waking only when the browser dispatches one of the events in Table~\ref{tab:sw-events}.
+
+\begin{table}[H]
+\centering
+\caption{Service Worker events and their purpose.}
+\label{tab:sw-events}
+\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\textbf{Event} & \textbf{Purpose} \\
+\midrule
+\texttt{install}  & First registration or whenever \texttt{sw.js} changes \\
+\texttt{activate} & After successful install --- clean up old caches \\
+\texttt{fetch}    & Every network request --- apply caching strategy \\
+\texttt{sync}     & Connectivity returns and a sync tag is registered \\
+\texttt{push}     & Push service delivers a message to the worker \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Advanced Caching Strategies}
+Three standard strategies, popularised by Google Workbox~\cite{workbox}, govern how the SW resolves intercepted requests.
+
+\paragraph{(a) Cache-First.} Serve cache; on miss, hit the network and cache the result.
+\textit{Pros:} Lowest latency, no network round-trip for cached requests.
+\textit{Cons:} Stale assets if cache-busting is mismanaged.
+\textit{Used for:} Static assets that change rarely (fonts, CSS, JS, icons).
+
+\paragraph{(b) Network-First.} Try the network; on failure, return the cached response.
+\textit{Pros:} Always prefers fresh data.
+\textit{Cons:} Slower (waits for network on every request).
+\textit{Used for:} Dynamic data and HTML navigation (\texttt{/api/tasks}, document loads).
+
+\paragraph{(c) Stale-While-Revalidate (SWR).} Return cache \textit{immediately}, simultaneously refetch and update the cache for next time.
+\textit{Pros:} Best perceived speed plus eventual freshness.
+\textit{Cons:} First display of an updated asset shows the stale version.
+\textit{Used for:} Frequently-read but stale-tolerant content (avatars, categories).
+
+This project pairs Cache-First for static assets with Network-First for \texttt{/api/*} and HTML. SWR is suggested as future work for avatars.
+
+\subsubsection{Client-side Offline Storage: IndexedDB vs.\ LocalStorage}
+PWAs must persist business data on the client. Two browser-native options exist; only one is viable inside a SW.
+
+\begin{table}[H]
+\centering
+\caption{LocalStorage vs.\ IndexedDB --- why PWAs need IndexedDB.}
+\label{tab:storage}
+\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\textbf{Aspect} & \textbf{LocalStorage} & \textbf{IndexedDB} \\
+\midrule
+API model              & Synchronous (blocks main thread) & Asynchronous (Promise / callback) \\
+Quota                  & $\sim$5--10 MB                    & Hundreds of MB to several GB \\
+Data types             & Strings only                      & Structured JS objects, Blobs, ArrayBuffers \\
+Usable inside SW       & \textbf{No} (blocking API banned) & \textbf{Yes} \\
+Indexing \& transactions & None                            & First-class \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The theoretical reason IndexedDB is the only viable choice for serious offline PWAs is its asynchronous model. The Service Worker context explicitly bans synchronous storage APIs because a blocked worker would block every fetch waiting on it~\cite{w3c_serviceworker}.
+
+\subsubsection{Background Synchronization \& Push API}
+\paragraph{Background Sync~\cite{wicg_sync}.} The page calls \texttt{registration.sync.register(`tag')}. When the device regains connectivity --- even with all tabs closed --- the browser wakes the SW and fires a \texttt{sync} event with the matching tag. The SW reads the queue from IndexedDB and replays each pending mutation. This is a \textit{true} ``sync when online'' guarantee that survives tab closure.
+
+\paragraph{Push API + Notifications API.} The W3C standard deliberately separates two responsibilities. The \textbf{Push API}~\cite{w3c_push} transports an encrypted message from the application's backend to the SW, via the browser vendor's \textbf{Push Service} (Firebase Cloud Messaging for Chrome/Edge, Mozilla Push for Firefox, Apple Push for Safari). The \textbf{Notifications API}~\cite{whatwg_notifications} lets the SW display an OS-level notification via \texttt{showNotification()}. The separation enables a single server-side implementation to reach every browser by speaking only the W3C Push protocol --- no vendor SDKs.
+
+\subsection{Comparative Analysis}
+\label{ssec:compare}
+
+\subsubsection{PWA vs.\ Native vs.\ Traditional SPA}
+\begin{table}[H]
+\centering
+\caption{Comparison across delivery models.}
+\label{tab:compare-models}
+\footnotesize
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule
+\textbf{Criterion} & \textbf{Native App} & \textbf{Traditional SPA} & \textbf{PWA} \\
+\midrule
+Installation   & App Store, GB-scale       & None                & One-tap install, KB-scale \\
+Offline        & Yes                       & No                  & Yes (SW + IndexedDB) \\
+Push           & Yes (vendor SDK)          & No                  & Yes (W3C Web Push) \\
+Update cadence & App Store review (days)   & Instant on reload   & Instant on SW activation \\
+Reach          & Per-platform builds       & Single code base    & Single code base, all platforms \\
+Hardware access& Full                      & Limited             & Growing (Web APIs) \\
+Discoverable   & No                        & Yes (SEO)           & Yes (SEO) \\
+Distribution cost & Apple/Google fees      & Hosting only        & Hosting only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Pros of PWA.} Zero install friction, immediate updates, cross-platform reach, search-indexable, lower distribution cost.
+
+\paragraph{Cons of PWA.} Still missing some native capabilities (deep iOS integration, advanced Bluetooth APIs); install discoverability worse than App Stores; Safari's PWA support trails Chromium.
+
+\subsubsection{Caching Strategies Compared}
+\begin{table}[H]
+\centering
+\caption{Trade-off between latency, freshness, and offline tolerance.}
+\label{tab:compare-cache}
+\small
+\begin{tabularx}{\linewidth}{lcccX}
+\toprule
+\textbf{Strategy} & \textbf{Latency} & \textbf{Freshness} & \textbf{Offline} & \textbf{Suitable for} \\
+\midrule
+Cache-First            & Lowest  & Lowest   & Full   & Static assets        \\
+Network-First          & Highest & Highest  & Partial& Dynamic API / HTML   \\
+Stale-While-Revalidate & Lowest  & Medium   & Full   & Mildly-stale content \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The trade-off is between \textbf{latency} and \textbf{freshness}: there is no single best strategy, only the right strategy per resource class.
+
+% =====================================================================
+\section{Requirement Analysis}
+\label{sec:req}
+% =====================================================================
+
+\subsection{Functional Requirements}
+\begin{table}[H]
+\centering
+\caption{Functional requirements.}
+\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\textbf{ID} & \textbf{Requirement} \\
+\midrule
+F1 & User registration and login with hashed passwords (bcrypt). \\
+F2 & CRUD operations on tasks (title, description, due date, status). \\
+F3 & All mutations succeed offline; they are queued and replayed when online. \\
+F4 & The application is installable to the home screen. \\
+F5 & The server can deliver Push Notifications to subscribed devices. \\
+F6 & Multi-tab consistency for theme and notification counters. \\
+F7 & Avatar upload with server-side MIME validation. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Non-Functional Requirements}
+\begin{table}[H]
+\centering
+\caption{Non-functional requirements.}
+\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\textbf{ID} & \textbf{Requirement} \\
+\midrule
+N1 & Time-to-interactive on a warm cache $<$ 1 s on a 3G connection. \\
+N2 & The application remains usable for unlimited duration with no network. \\
+N3 & Strict MVC discipline: views never query the database directly. \\
+N4 & OWASP Top-10 hygiene: prepared statements, output escaping, \texttt{HttpOnly} cookies. \\
+N5 & Cache version bumps on every asset change to guarantee SW updates propagate. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Use-Case Overview}
+The user authenticates, then performs CRUD on tasks; the system delivers offline survival, queued sync on reconnect, and push notifications. A simplified actor diagram is given in Fig.~\ref{fig:usecase}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.6cm and 1.2cm]
+    \node[layer, fill=white, minimum width=2cm] (user) {User};
+    \node[layer, fill=blue!8, draw=blue!40, right=of user, minimum width=3cm] (uc1) {Register / Login};
+    \node[layer, fill=blue!8, draw=blue!40, below=of uc1, minimum width=3cm] (uc2) {CRUD Tasks};
+    \node[layer, fill=blue!8, draw=blue!40, below=of uc2, minimum width=3cm] (uc3) {Toggle / Edit / Delete};
+    \node[server, right=of uc2, minimum width=3cm] (backend) {PHP Backend};
+    \node[push, below=of backend, minimum width=3cm] (push) {Push Service};
+    \draw[flow] (user) -- (uc1);
+    \draw[flow] (user) -- (uc2);
+    \draw[flow] (user) -- (uc3);
+    \draw[flow] (uc1) -- (backend);
+    \draw[flow] (uc2) -- (backend);
+    \draw[flow] (uc3) -- (backend);
+    \draw[flow] (backend) -- (push);
+\end{tikzpicture}
+\caption{High-level use-case overview.}
+\label{fig:usecase}
+\end{figure}
+
+% =====================================================================
+\section{System Design}
+\label{sec:design}
+% =====================================================================
+
+\subsection{Architecture Overview}
+The system splits into a thin PHP MVC server and an offline-capable JavaScript client mediated by a Service Worker (Fig.~\ref{fig:arch}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.7cm and 1.2cm]
+    % Browser side
+    \node[browser] (ui) {UI \\ (HTML/CSS)};
+    \node[browser, below=of ui] (app) {app.js \\ \footnotesize apiMutate / fetchTasks};
+    \node[store, right=of app] (idb) {IndexedDB \\ \footnotesize tasks, sync\_queue};
+    \node[sw, below=of app] (sw) {Service Worker \\ \footnotesize 3 cache strategies};
+    \node[push, below=of sw] (psvc) {Push Service \\ \footnotesize FCM / Mozilla};
+
+    % Server side
+    \node[server, right=2.5cm of idb] (router) {index.php \\ \footnotesize router};
+    \node[server, below=of router] (ctrl) {Controllers \\ \footnotesize Task / Auth / Push};
+    \node[server, below=of ctrl] (lib) {WebPush.php \\ \footnotesize VAPID + 8291};
+    \node[store, below=of lib] (db) {MySQL \\ \footnotesize users / tasks / push\_subs};
+
+    \draw[flow] (ui) -- (app);
+    \draw[flow] (app) -- (idb);
+    \draw[flow] (app) -- (sw);
+    \draw[flow] (app.east) -- ++(0.4,0) |- (router.west);
+    \draw[flow] (router) -- (ctrl);
+    \draw[flow] (ctrl) -- (lib);
+    \draw[flow] (ctrl) -- (db);
+    \draw[flow] (lib.south) |- ++(0,-0.3) -| (psvc.north);
+    \draw[flowdash] (psvc.west) -| (sw.south);
+\end{tikzpicture}
+\caption{Component architecture. Solid arrows are direct calls; the dashed arrow is the asynchronous push delivery path.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Database Schema}
+Three tables form the persistence layer; \texttt{push\_subscriptions} cascades on user deletion to avoid orphans (Fig.~\ref{fig:erd}).
+
+\begin{figure}[H]
+\centering
+\small
+\begin{tabular}{p{4cm}p{4cm}p{4cm}}
+\textbf{users} & \textbf{tasks} & \textbf{push\_subscriptions} \\
+\hline
+id (PK)        & id (PK)        & id (PK)        \\
+username UK    & user\_id (FK)  & user\_id (FK)  \\
+password       & title          & endpoint UK    \\
+name           & description    & p256dh         \\
+avatar         & status ENUM    & auth           \\
+created\_at    & sync\_status   & user\_agent    \\
+               & due\_date      & created\_at    \\
+               & created\_at    &                \\
+\end{tabular}
+\caption{Entity-relationship overview. \texttt{tasks.user\_id} and \texttt{push\_subscriptions.user\_id} reference \texttt{users.id} ON DELETE CASCADE.}
+\label{fig:erd}
+\end{figure}
+
+\subsection{Sequence Diagram --- Offline Task Creation}
+Figure~\ref{fig:seq-offline} traces a task created while offline through to its eventual sync.
+
+\begin{figure}[H]
+\centering
+\footnotesize
+\begin{verbatim}
+User      app.js              IndexedDB         Server
+  | click  |                      |                |
+  |------->|                      |                |
+  |        | apiMutate('POST')    |                |
+  |        |--------------------------------------->
+  |        |   <network failure>                   |
+  |        |<--------------------------------------|
+  |        | addToSyncQueue       |                |
+  |        |--------------------->|                |
+  |        | tasks.put(tempTask)  |                |
+  |        |--------------------->|                |
+  | render |                      |                |
+  |<-------|                      |                |
+  |        |                      |                |
+  | 'online' event                |                |
+  |------->| updateNetworkStatus()|                |
+  |        | syncOfflineData()    |                |
+  |        |--------------------->|                |
+  |        | for each queued item:|                |
+  |        |--------------------------------------->
+  |        |<------ 201 Created --------------------|
+  |        | delete from queue    |                |
+  |        |--------------------->|                |
+  |        | fetchTasks()         |                |
+  |        |--------------------------------------->
+  |        |<------ canonical list -----------------|
+  |refresh |                      |                |
+  |<-------|                      |                |
+\end{verbatim}
+\caption{Offline task creation, deferred sync, and UI reconciliation.}
+\label{fig:seq-offline}
+\end{figure}
+
+\subsection{Sequence Diagram --- Web Push End-to-End}
+\begin{figure}[H]
+\centering
+\footnotesize
+\begin{verbatim}
+Client          Server                Push Service      Service Worker
+  |  GET /api/push/public-key             |                  |
+  |------------->|                        |                  |
+  |<-- VAPID ----|                        |                  |
+  | pushManager.subscribe(applicationServerKey)              |
+  |---------------------------------------->                 |
+  |<-- { endpoint, p256dh, auth } ---------                  |
+  | POST /api/push/subscribe              |                  |
+  |------------->|  INSERT push_subs       |                  |
+  | POST /api/push/test                   |                  |
+  |------------->|  WebPush::send()        |                  |
+  |              |   encrypt (RFC 8291)    |                  |
+  |              |   sign JWT (RFC 8292)   |                  |
+  |              |------------------------>|                  |
+  |              |<--- 201 Created --------|                  |
+  |              |                        |  delivery        |
+  |              |                        |----------------->|
+  |              |                        |       event 'push'|
+  |              |                        |  showNotification|
+\end{verbatim}
+\caption{Server-initiated Web Push, end-to-end.}
+\label{fig:seq-push}
+\end{figure}
+
+\subsection{Caching Policy per Resource Class}
+\begin{table}[H]
+\centering
+\caption{Caching strategy applied by the Service Worker.}
+\label{tab:cache-policy}
+\small
+\begin{tabularx}{\linewidth}{lll}
+\toprule
+\textbf{URL pattern} & \textbf{Strategy} & \textbf{Rationale} \\
+\midrule
+\texttt{/public/css|js|favicon\_io/*} & Cache-First   & Versioned in \texttt{sw.js}, rarely changes  \\
+\texttt{/manifest.json}, fonts        & Cache-First   & Static                                       \\
+HTML navigations                      & Network-First & Fresh UI, cached copy on offline             \\
+\texttt{/api/*}                       & Network-First + 503 marker & 503 triggers IndexedDB fallback \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Results \& Discussion}
+\label{sec:result}
+% =====================================================================
+
+This section walks through the core implementation step-by-step, mapping each code excerpt to the theoretical concept it realises.
+
+\subsection{Step-by-Step Implementation}
+\label{ssec:impl}
+
+\subsubsection{Step 1 --- Web App Manifest}
+\texttt{manifest.json} declares the metadata browsers need to treat the site as installable.
+
+\begin{lstlisting}[language={}, caption={\texttt{manifest.json} (excerpt).}]
+{
+  "name": "PWA Task Manager",
+  "short_name": "Tasks",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#8b5cf6",
+  "background_color": "#ffffff",
+  "icons": [
+    {"src":"/public/favicon_io/android-chrome-192x192.png",
+     "sizes":"192x192","type":"image/png"},
+    {"src":"/public/favicon_io/android-chrome-512x512.png",
+     "sizes":"512x512","type":"image/png"}
+  ]
+}
+\end{lstlisting}
+
+\subsubsection{Step 2 --- Service Worker Lifecycle and Cache}
+\texttt{sw.js} pre-caches the App Shell on \texttt{install} and atomically purges stale caches on \texttt{activate}.
+
+\begin{lstlisting}[language=JavaScript, caption={Service Worker install/activate handlers.}]
+const CACHE_NAME = 'task-pwa-v27';
+const STATIC_ASSETS = ['/', '/index.php',
+    '/public/css/style.css', '/public/js/app.js', /* ... */];
+
+self.addEventListener('install', event => {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then(c => c.addAll(STATIC_ASSETS))
+    );
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', event => {
+    event.waitUntil(
+        caches.keys().then(names => Promise.all(
+            names.map(n => n !== CACHE_NAME ? caches.delete(n) : null)
+        ))
+    );
+    self.clients.claim();
+});
+\end{lstlisting}
+
+The \texttt{fetch} handler dispatches by URL class, realising the policy of Table~\ref{tab:cache-policy}.
+
+\begin{lstlisting}[language=JavaScript, caption={Three caching strategies dispatched in the \texttt{fetch} event.}]
+self.addEventListener('fetch', event => {
+    const { request } = event;
+    if (request.url.includes('/api/')) {
+        // Network-First; 503 marker on failure triggers IDB fallback
+        event.respondWith(
+            fetch(request).catch(() => new Response(
+                JSON.stringify({error:'Offline mode.'}),
+                { status:503, headers:{'Content-Type':'application/json'} }
+            ))
+        );
+        return;
+    }
+    if (request.mode === 'navigate') {
+        // Network-First + cache fallback for HTML
+        event.respondWith(
+            fetch(request).then(r =>
+                caches.open(CACHE_NAME).then(c => {
+                    c.put(request, r.clone()); return r;
+                })
+            ).catch(() => caches.match(request))
+        );
+        return;
+    }
+    // Cache-First for static assets
+    event.respondWith(
+        caches.match(request).then(c => c || fetch(request).then(r =>
+            caches.open(CACHE_NAME).then(cache => {
+                cache.put(request, r.clone()); return r;
+            })
+        ))
+    );
+});
+\end{lstlisting}
+
+\subsubsection{Step 3 --- IndexedDB Initialisation}
+Two object stores are created on database upgrade: \texttt{tasks} for offline rendering and \texttt{sync\_queue} for pending mutations.
+
+\begin{lstlisting}[language=JavaScript, caption={IndexedDB schema upgrade.}]
+request.onupgradeneeded = (event) => {
+    db = event.target.result;
+    if (!db.objectStoreNames.contains('tasks'))
+        db.createObjectStore('tasks', { keyPath: 'id' });
+    if (!db.objectStoreNames.contains('sync_queue'))
+        db.createObjectStore('sync_queue',
+            { keyPath: 'temp_id', autoIncrement: true });
+};
+\end{lstlisting}
+
+\subsubsection{Step 4 --- Unified Mutation Helper}
+Every CRUD mutation funnels through a single helper that classifies the response into three categories. This three-way split is the core of the offline-first design.
+
+\begin{lstlisting}[language=JavaScript, caption={\texttt{apiMutate()} --- distinguishes network failure from server error.}]
+async function apiMutate(method, payload) {
+    if (!navigator.onLine)
+        return { ok: false, networkFailed: true };
+    try {
+        const res = await fetch(apiUrl, {
+            method, headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(payload)
+        });
+        if (res.ok) return { ok: true };               // (a) success
+        if (res.status === 503) {                      // (b) SW offline
+            setNetworkBadge(false);
+            return { ok: false, networkFailed: true };
+        }
+        // (c) genuine server error: surface, do NOT queue
+        return { ok: false, networkFailed: false,
+                 status: res.status, message: '...' };
+    } catch (err) {                                    // (b) fetch threw
+        return { ok: false, networkFailed: true };
+    }
+}
+\end{lstlisting}
+
+The classification matters: queuing a 4xx-rejected request would create a \textit{poisoned} item that fails forever. Only true network failures should be queued.
+
+\subsubsection{Step 5 --- Offline Create with Optimistic UI}
+\begin{lstlisting}[language=JavaScript, caption={Offline task creation with optimistic render.}]
+const r = await apiMutate('POST', { title, description, due_date });
+if (!r.ok && r.networkFailed) {
+    addNotification(`Offline - task "${title}" queued.`, ...);
+    await addToSyncQueue({ type:'POST',
+        payload:{ title, description, due_date } });
+    const tempTask = { id: Date.now(), title, description,
+                       due_date, status:'pending', temp:true };
+    db.transaction('tasks','readwrite')
+      .objectStore('tasks').put(tempTask);
+}
+\end{lstlisting}
+
+\subsubsection{Step 6 --- Connectivity-Triggered Sync}
+When the \texttt{online} event fires, the client registers a sync tag \textit{and} runs a foreground flush. Background Sync alone is best-effort timing-wise, so the two paths complement each other.
+
+\begin{lstlisting}[language=JavaScript, caption={Network-event-driven sync.}]
+function updateNetworkStatus() {
+    const online = navigator.onLine;
+    setNetworkBadge(online);
+    if (online) {
+        fetchTasks();
+        requestBackgroundSync();
+        syncOfflineData();
+    }
+}
+window.addEventListener('online', updateNetworkStatus);
+\end{lstlisting}
+
+The Service Worker side responds to the \texttt{sync} event:
+
+\begin{lstlisting}[language=JavaScript, caption={Service Worker sync handler.}]
+self.addEventListener('sync', event => {
+    if (event.tag === 'sync-tasks') {
+        event.waitUntil(syncTasksFromQueue());
+    }
+});
+\end{lstlisting}
+
+\subsubsection{Step 7 --- Web Push: Client Subscription}
+\begin{lstlisting}[language=JavaScript, caption={Client subscribes to push using the VAPID public key.}]
+const res = await fetch('/api/push/public-key');
+const { publicKey } = await res.json();
+const sub = await registration.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: urlBase64ToUint8Array(publicKey),
+});
+await fetch('/api/push/subscribe', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(sub.toJSON())
+});
+\end{lstlisting}
+
+\subsubsection{Step 8 --- Payload Encryption (RFC~8291)}
+The hand-rolled \texttt{WebPush::encryptPayload()} follows RFC~8291~\cite{rfc8291} step-by-step.
+
+\begin{lstlisting}[language=PHP, caption={Payload encryption: ECDH $\to$ HKDF $\to$ AES-128-GCM (excerpt).}]
+// (a) Ephemeral P-256 keypair (forward secrecy)
+$ephPkey   = openssl_pkey_new(self::ecKeygenArgs());
+$ephPubRaw = "\x04" .
+    str_pad($ec['x'], 32, "\0", STR_PAD_LEFT) .
+    str_pad($ec['y'], 32, "\0", STR_PAD_LEFT);
+
+// (b) ECDH with client's p256dh -> 32-byte shared secret
+$shared = openssl_pkey_derive($clientPubKey, $ephPkey, 32);
+
+// (c) PRK = HKDF(auth, shared, "WebPush: info\0" || cPub || ePub, 32)
+$ikm = self::hkdf($auth, $shared,
+    "WebPush: info\x00" . $clientPubRaw . $ephPubRaw, 32);
+
+// (d) Derive 16-byte CEK and 12-byte nonce from random 16-byte salt
+$salt  = random_bytes(16);
+$cek   = self::hkdf($salt, $ikm, "Content-Encoding: aes128gcm\x00", 16);
+$nonce = self::hkdf($salt, $ikm, "Content-Encoding: nonce\x00",     12);
+
+// (e) AES-128-GCM encrypt plaintext || 0x02 (record delimiter)
+$tag = '';
+$cipher = openssl_encrypt($plaintext . "\x02",
+    'aes-128-gcm', $cek, OPENSSL_RAW_DATA, $nonce, $tag, '', 16);
+
+// (f) Frame: salt(16) || rs(uint32_BE) || keyid_len(uint8) || keyid || ciphertext || tag
+$header = $salt . pack('N',4096) . chr(strlen($ephPubRaw)) . $ephPubRaw;
+return $header . $cipher . $tag;
+\end{lstlisting}
+
+\subsubsection{Step 9 --- VAPID JWT (RFC~8292)}
+The \texttt{Authorization} header proves to the push service that the application server controls the announced public key~\cite{rfc8292}.
+
+\begin{lstlisting}[language=PHP, caption={Building and signing the VAPID JWT.}]
+$header  = ['typ'=>'JWT','alg'=>'ES256'];
+$payload = ['aud'=>$audience,
+            'exp'=>time()+43200,
+            'sub'=>$this->subject];
+$segments = b64u(json_encode($header)).'.'.b64u(json_encode($payload));
+
+openssl_sign($segments, $derSig, $vapidPrivate, OPENSSL_ALGO_SHA256);
+$rawSig = self::derEcdsaToRaw($derSig, 32);  // DER -> raw r||s
+
+$jwt = $segments . '.' . b64u($rawSig);
+
+curl_setopt_array($ch, [
+    CURLOPT_HTTPHEADER => [
+        'Authorization: vapid t='.$jwt.', k='.b64u($vapidPublicRaw),
+        'Content-Encoding: aes128gcm',
+        'Content-Type: application/octet-stream',
+        'TTL: '.$ttl
+    ],
+    CURLOPT_POSTFIELDS => $encryptedBody,
+]);
+\end{lstlisting}
+
+\subsection{Achievements vs.\ Grading Rubric}
+\begin{table}[H]
+\centering
+\caption{Mapping deliverables to grading criteria.}
+\small
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+\textbf{Criterion} & \textbf{Status} \\
+\midrule
+Theoretical \& Architecture & PWA stack covered (\S\ref{sec:theory}); component, ERD, and sequence diagrams (\S\ref{sec:design}). \\
+Comparative Analysis        & PWA vs.\ Native vs.\ SPA and three caching strategies, both with explicit Pros/Cons. \\
+Implementation Detail       & Nine-step walkthrough mapping every concept to executable code (\S\ref{ssec:impl}). \\
+Structure \& Formatting     & IEEE-style citations; tables, diagrams, and listings throughout. \\
+Scope \& Complexity         & All five PWA pillars functional; server-initiated Web Push from scratch. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Testing Performed}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Static analysis.} \texttt{php -l} over every PHP file: zero errors.
+    \item \textbf{Crypto smoke test.} \texttt{WebPush::encryptPayload()} on an 18-byte payload returned 120 bytes -- exactly $16+4+1+65+18+1+16$, matching RFC~8291 framing.
+    \item \textbf{Offline cycle.} DevTools throttling \textit{Offline} $\to$ three tasks created $\to$ throttling restored $\to$ within one second the server's GET returned all three, queue empty, success toast fired.
+    \item \textbf{Sub-folder mode.} The app was served from both \texttt{localhost:8000/} (PHP built-in) and \texttt{localhost/Midterm\_web/} (XAMPP); both registered the SW and served \texttt{/api/*} correctly via the \texttt{\$base\_path} mechanism.
+\end{itemize}
+
+\subsection{Limitations}
+\begin{enumerate}[leftmargin=*]
+    \item Push is operator-initiated, not scheduled. A cron-driven scan for tasks approaching their due date would convert the prototype into a useful product.
+    \item Last-write-wins synchronisation: simultaneous edits on two devices silently overwrite. HTTP~409 plus per-task version numbers would surface the conflict.
+    \item No queue deduplication: toggling one task five times offline produces five \texttt{PUT} requests.
+    \item No CSRF tokens. Session cookies with \texttt{SameSite=Lax} are the only defence.
+\end{enumerate}
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% =====================================================================
+This project delivers a Progressive Web App that fulfils every functional element of Topic~5: it works fully offline, queues mutations into IndexedDB, replays them via Background Sync, and accepts server-initiated Push Notifications. The technical contribution that goes beyond the brief is the \textbf{from-scratch implementation of the Web Push protocol in pure PHP}: roughly 240 lines of code carry out ECDH key derivation, HKDF expansion, AES-128-GCM encryption, ECDSA JWT signing, and DER-to-raw signature conversion --- covering RFC~8030, RFC~8291, and RFC~8292 with no third-party library.
+
+The most valuable extension would be \textbf{scheduled server-side push} for tasks approaching their due date. That single addition would shift the application from a technology demonstration to a tool a user might actually keep installed on their phone, and it can be implemented in fewer than fifty lines using a periodic OS-level scheduler (cron, Windows Task Scheduler) that reuses the existing \texttt{WebPush::send()} entry point.
+
+% =====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{russell2015pwa}
+A. Russell, ``Progressive Web Apps: Escaping Tabs Without Losing Our Soul,'' \emph{Infrequently Noted}, Jun.~2015. [Online]. Available: \url{https://infrequently.org/2015/06/progressive-apps-escaping-tabs-without-losing-our-soul/}
+
+\bibitem{mdn_pwa}
+Google Developers, \emph{What are Progressive Web Apps?}, 2024. [Online]. Available: \url{https://web.dev/learn/pwa/}
+
+\bibitem{w3c_manifest}
+M. Caceres, K. Christiansen, M. Lamouri, A. Kostiainen, R. Dolin, and M. Giuca, \emph{Web Application Manifest}, W3C Working Draft, Jan.~2024.
+
+\bibitem{w3c_serviceworker}
+J. Archibald and M. Kruisselbrink, \emph{Service Workers}, W3C Working Draft, Jan.~2025.
+
+\bibitem{workbox}
+Google, \emph{Workbox: JavaScript Libraries for Service Workers}, 2024. [Online]. Available: \url{https://developer.chrome.com/docs/workbox/}
+
+\bibitem{wicg_sync}
+J. Archibald, \emph{Background Synchronization}, W3C Web Incubator Community Group, 2023.
+
+\bibitem{w3c_push}
+P. Beverloo, M. Thomson, and M. van Ouwerkerk, \emph{Push API}, W3C Recommendation, Jan.~2023.
+
+\bibitem{whatwg_notifications}
+J. Gregg and J. Bell, \emph{Notifications API Standard}, WHATWG Living Standard, 2024.
+
+\bibitem{rfc8030}
+M. Thomson, \emph{Generic Event Delivery Using HTTP Push}, IETF RFC~8030, Dec.~2016. doi: 10.17487/RFC8030.
+
+\bibitem{rfc8291}
+M. Thomson, \emph{Message Encryption for Web Push}, IETF RFC~8291, Nov.~2017. doi: 10.17487/RFC8291.
+
+\bibitem{rfc8292}
+M. Thomson and P. Beverloo, \emph{Voluntary Application Server Identification (VAPID) for Web Push}, IETF RFC~8292, Nov.~2017. doi: 10.17487/RFC8292.
+
+\bibitem{owasp2021}
+OWASP Foundation, \emph{OWASP Top 10:2021}, 2021. [Online]. Available: \url{https://owasp.org/Top10/}
+
+\end{thebibliography}
+
+\end{document}
