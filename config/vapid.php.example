@@ -1,0 +1,16 @@
+<?php
+// VAPID keys cho Web Push (RFC 8292).
+//
+// CÁCH DÙNG:
+// 1. Sinh cặp khoá bằng lệnh: php scripts/generate_vapid.php
+// 2. Copy file này thành config/vapid.php
+// 3. Dán public key + private key vào dưới đây
+// 4. KHÔNG commit config/vapid.php lên repo public (đã có trong .gitignore)
+//
+// Hoặc đơn giản hơn: set 3 biến môi trường VAPID_PUBLIC_KEY,
+// VAPID_PRIVATE_KEY, VAPID_SUBJECT trước khi chạy server.
+return [
+    'publicKey'  => getenv('VAPID_PUBLIC_KEY')  ?: 'PASTE_PUBLIC_KEY_HERE',
+    'privateKey' => getenv('VAPID_PRIVATE_KEY') ?: 'PASTE_PRIVATE_KEY_HERE',
+    'subject'    => getenv('VAPID_SUBJECT')     ?: 'mailto:admin@example.com',
+];

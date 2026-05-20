@@ -45,3 +45,6 @@ public/uploads/avatars/*
 # ----- Docs nội bộ (không cần đẩy lên repo) -----
 docs/
 CLAUDE.md
+
+# VAPID keys — không commit private key
+config/vapid.php
